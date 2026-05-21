@@ -1,0 +1,533 @@
+# Sushi Bowl - Modern Simple E-Commerce Website
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sushi Bowl</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f7f1ea;
+}
+
+/* REGISTER PAGE */
+
+#registerPage{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#f3e8dc;
+}
+
+.register-box{
+background:white;
+padding:35px;
+width:320px;
+border-radius:15px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+.register-box h2{
+text-align:center;
+color:#6b4f3b;
+}
+
+.register-box input{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+.register-box button{
+width:100%;
+padding:12px;
+margin-top:15px;
+background:#6b4f3b;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* WEBSITE */
+
+header{
+background:#6b4f3b;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+}
+
+nav{
+background:#d8c3a5;
+padding:15px;
+}
+
+nav ul{
+display:flex;
+list-style:none;
+margin:0;
+padding:0;
+}
+
+nav ul li{
+margin-right:30px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.submenu{
+display:none;
+padding:15px;
+background:#ede0d4;
+}
+
+.submenu span{
+margin-right:25px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.content{
+padding:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+.card{
+background:white;
+padding:10px;
+border-radius:12px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.card button{
+background:#6b4f3b;
+color:white;
+border:none;
+padding:10px;
+margin-top:10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* CART */
+
+.cart{
+position:fixed;
+right:10px;
+top:90px;
+background:white;
+padding:15px;
+width:230px;
+border-radius:12px;
+box-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+
+.cart button{
+width:100%;
+padding:10px;
+background:#6b4f3b;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+margin-top:10px;
+}
+
+/* POPUP */
+
+.popup{
+display:none;
+position:fixed;
+top:35%;
+left:38%;
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+}
+
+.popup button{
+margin-top:10px;
+padding:8px 15px;
+background:#6b4f3b;
+color:white;
+border:none;
+border-radius:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- REGISTER -->
+
+<div id="registerPage">
+<div class="register-box">
+<h2>🍣 Sushi Bowl Register</h2>
+
+<input type="text" id="fullname" placeholder="Full Name">
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+<input type="tel" id="phone" placeholder="Phone Number">
+
+<button onclick="register()">Enter Website</button>
+</div>
+</div>
+
+<!-- MAIN WEBSITE -->
+
+<div id="mainPage" style="display:none;">
+
+<header>
+<div class="logo">🍣 Sushi Bowl</div>
+<div>🛒 Cart (<span id="cartCount">0</span>)</div>
+</header>
+
+<nav>
+<ul>
+<li onclick="openMenu('menu')">Menu</li>
+<li onclick="openMenu('promo')">Promo</li>
+<li onclick="openMenu('about')">About</li>
+<li onclick="openMenu('contact')">Contact</li>
+<li onclick="openMenu('recommend')">Recommend</li>
+</ul>
+</nav>
+
+<div class="submenu" id="submenu"></div>
+<div class="content" id="content"></div>
+
+<!-- CART -->
+
+<div class="cart">
+<h3>Cart</h3>
+<ul id="cartList"></ul>
+<p><b>Total: Rp <span id="total">0</span></b></p>
+<button onclick="checkout()">Checkout</button>
+</div>
+
+</div>
+
+<!-- POPUP -->
+
+<div class="popup" id="popup">
+<p id="welcomeText"></p>
+<button onclick="closePopup()">OK</button>
+</div>
+
+<script>
+
+// REGISTER
+
+function register(){
+
+let fullname=document.getElementById("fullname").value;
+let email=document.getElementById("email").value;
+let password=document.getElementById("password").value;
+let phone=document.getElementById("phone").value;
+
+if(fullname=="" || email=="" || password=="" || phone==""){
+alert("Please fill all data!");
+return;
+}
+
+registerPage.style.display="none";
+mainPage.style.display="block";
+
+welcomeText.innerText="Welcome to Sushi Bowl, "+fullname+" 🍣";
+popup.style.display="block";
+}
+
+function closePopup(){
+popup.style.display="none";
+}
+
+// RUPIAH
+
+function rupiah(num){
+return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+}
+
+// CART
+
+let cart=[];
+
+function buy(name,price){
+cart.push({name,price});
+updateCart();
+alert(name+" added to cart!");
+}
+
+function updateCart(){
+
+cartCount.innerText=cart.length;
+
+let total=0;
+let list="";
+
+cart.forEach(item=>{
+list+=`<li>${item.name} - Rp ${rupiah(item.price)}</li>`;
+total+=item.price;
+});
+
+cartList.innerHTML=list;
+document.getElementById("total").innerText=rupiah(total);
+}
+
+function checkout(){
+
+if(cart.length==0){
+alert("Cart kosong!");
+return;
+}
+
+alert("Checkout berhasil 🎉");
+cart=[];
+updateCart();
+}
+
+// MENU
+
+function openMenu(type){
+
+if(type=="menu"){
+submenu.innerHTML=`
+<span onclick="showSushi()">Sushi</span>
+<span onclick="showDrinks()">Drinks</span>
+`;
+}
+
+if(type=="promo"){
+submenu.innerHTML=`
+<span onclick="showPromo()">Promo</span>
+<span onclick="showVoucher()">Voucher</span>
+`;
+}
+
+if(type=="about"){
+submenu.innerHTML=`
+<span onclick="showAbout()">Restaurant</span>
+<span onclick="showTeam()">Team</span>
+`;
+}
+
+if(type=="contact"){
+submenu.innerHTML=`
+<span onclick="showContact()">Contact</span>
+<span onclick="showLocation()">Location</span>
+`;
+}
+
+if(type=="recommend"){
+submenu.innerHTML=`
+<span onclick="showRecommend()">Best Seller</span>
+<span onclick="showChef()">Chef Choice</span>
+`;
+}
+
+submenu.style.display="block";
+}
+
+// TEMPLATE
+
+function display(items){
+
+let html='<div class="grid">';
+
+items.forEach(i=>{
+html+=`
+<div class="card">
+<img src="${i.img}">
+<h3>${i.name}</h3>
+<p>${i.desc}</p>
+${i.price ? `<p><b>Rp ${rupiah(i.price)}</b></p>` : ""}
+${i.price ? `<button onclick="buy('${i.name}',${i.price})">Order</button>` : ""}
+${i.voucher ? `<button onclick="useVoucher('${i.name}')">Use Voucher</button>` : ""}
+</div>
+`;
+});
+
+html+='</div>';
+content.innerHTML=html;
+}
+
+// DATA
+
+function showSushi(){
+
+display([
+
+{img:'download (8).jfif',name:'Omakase Set',desc:'Premium sushi package',price:300000},
+{img:'download (9).jfif',name:'Salmon Sushi',desc:'Fresh salmon sushi',price:150000},
+{img:'download (10).jfif',name:'Dragon Roll',desc:'Special sushi roll',price:200000},
+{img:'download (11).jfif',name:'Tuna Sashimi',desc:'Premium tuna',price:180000},
+{img:'download (12).jfif',name:'Wagyu Sushi',desc:'Luxury wagyu beef',price:400000},
+{img:'download (13).jfif',name:'Sushi Platter',desc:'Mixed sushi package',price:350000}
+
+]);
+}
+
+function showDrinks(){
+
+display([
+
+{img:'download (14).jfif',name:'Matcha Latte',desc:'Japanese green tea',price:70000},
+{img:'download.htm',name:'Milk Tea',desc:'Sweet milk tea',price:60000},
+{img:'imgres (2).htm:'Coffee',desc:'Premium coffee',price:65000},
+{img:'download (2).htm',name:'Ocha Tea',desc:'Traditional tea',price:50000},
+{img:'download (3).htm',name:'Cheesecake',desc:'Creamy dessert',price:100000},
+{img:'download (4).htm',name:'Mochi',desc:'Sweet dessert',price:90000}
+
+]);
+}
+
+function showPromo(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=13',name:'Discount 30%',desc:'Special promo'},
+{img:'https://picsum.photos/300/200?random=14',name:'Weekend Sale',desc:'Weekend only'},
+{img:'https://picsum.photos/300/200?random=15',name:'Family Combo',desc:'Family package'},
+{img:'https://picsum.photos/300/200?random=16',name:'Buy 1 Get 1',desc:'Special event'},
+{img:'https://picsum.photos/300/200?random=17',name:'Special Deal',desc:'Limited offer'},
+{img:'https://picsum.photos/300/200?random=18',name:'Combo Sale',desc:'Save more'}
+
+]);
+}
+
+function showVoucher(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=19',name:'SUSHI10',desc:'10% discount',voucher:true},
+{img:'https://picsum.photos/300/200?random=20',name:'SAVE20',desc:'20% discount',voucher:true},
+{img:'https://picsum.photos/300/200?random=21',name:'DISC30',desc:'30% discount',voucher:true},
+{img:'https://picsum.photos/300/200?random=22',name:'WELCOME',desc:'New user voucher',voucher:true},
+{img:'https://picsum.photos/300/200?random=23',name:'FOOD50',desc:'50% discount',voucher:true},
+{img:'https://picsum.photos/300/200?random=24',name:'WEEKEND',desc:'Weekend promo',voucher:true}
+
+]);
+}
+
+function useVoucher(code){
+alert(code+" voucher used 🎉");
+}
+
+function showAbout(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=25',name:'Restaurant',desc:'Luxury sushi restaurant'},
+{img:'https://picsum.photos/300/200?random=26',name:'Chef',desc:'Professional sushi chef'},
+{img:'https://picsum.photos/300/200?random=27',name:'Kitchen',desc:'Clean kitchen'},
+{img:'https://picsum.photos/300/200?random=28',name:'Ingredients',desc:'Fresh ingredients'},
+{img:'https://picsum.photos/300/200?random=29',name:'Quality',desc:'Premium quality'},
+{img:'https://picsum.photos/300/200?random=30',name:'Service',desc:'Friendly service'}
+
+]);
+}
+
+function showTeam(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=31',name:'Chef A',desc:'Head chef'},
+{img:'https://picsum.photos/300/200?random=32',name:'Chef B',desc:'Assistant chef'},
+{img:'https://picsum.photos/300/200?random=33',name:'Manager',desc:'Restaurant manager'},
+{img:'https://picsum.photos/300/200?random=34',name:'Staff 1',desc:'Kitchen staff'},
+{img:'https://picsum.photos/300/200?random=35',name:'Staff 2',desc:'Service staff'},
+{img:'https://picsum.photos/300/200?random=36',name:'Staff 3',desc:'Support staff'}
+
+]);
+}
+
+function showContact(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=37',name:'Email',desc:'sushibowl@gmail.com'},
+{img:'https://picsum.photos/300/200?random=38',name:'Phone',desc:'08123456789'},
+{img:'https://picsum.photos/300/200?random=39',name:'Instagram',desc:'@sushibowl'},
+{img:'https://picsum.photos/300/200?random=40',name:'WhatsApp',desc:'0812xxxx'},
+{img:'https://picsum.photos/300/200?random=41',name:'Facebook',desc:'Sushi Bowl'},
+{img:'https://picsum.photos/300/200?random=42',name:'Twitter',desc:'@sushibowl'}
+
+]);
+}
+
+function showLocation(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=43',name:'Main Branch',desc:'Medan City'},
+{img:'https://picsum.photos/300/200?random=44',name:'Parking Area',desc:'Large parking'},
+{img:'https://picsum.photos/300/200?random=45',name:'Restaurant View',desc:'Luxury building'},
+{img:'https://picsum.photos/300/200?random=46',name:'Street View',desc:'Easy access'},
+{img:'https://picsum.photos/300/200?random=47',name:'Map',desc:'Find us easily'},
+{img:'https://picsum.photos/300/200?random=48',name:'Nearby Area',desc:'Strategic place'}
+
+]);
+}
+
+function showRecommend(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=49',name:'Best Seller Sushi',desc:'Most ordered menu',price:250000},
+{img:'https://picsum.photos/300/200?random=50',name:'Premium Wagyu',desc:'Luxury menu',price:400000},
+{img:'https://picsum.photos/300/200?random=51',name:'Dragon Roll',desc:'Favorite sushi',price:200000},
+{img:'https://picsum.photos/300/200?random=52',name:'Salmon Deluxe',desc:'Premium salmon',price:180000},
+{img:'https://picsum.photos/300/200?random=53',name:'Chef Package',desc:'Chef recommendation',price:350000},
+{img:'https://picsum.photos/300/200?random=54',name:'Dessert Combo',desc:'Sweet package',price:120000}
+
+]);
+}
+
+function showChef(){
+
+display([
+
+{img:'https://picsum.photos/300/200?random=55',name:'Chef Choice 1',desc:'Premium sushi',price:280000},
+{img:'https://picsum.photos/300/200?random=56',name:'Chef Choice 2',desc:'Fresh salmon',price:190000},
+{img:'https://picsum.photos/300/200?random=57',name:'Chef Choice 3',desc:'Luxury wagyu',price:420000},
+{img:'https://picsum.photos/300/200?random=58',name:'Chef Choice 4',desc:'Special sushi roll',price:210000},
+{img:'https://picsum.photos/300/200?random=59',name:'Chef Choice 5',desc:'Best platter',price:380000},
+{img:'https://picsum.photos/300/200?random=60',name:'Chef Choice 6',desc:'Signature menu',price:250000}
+
+]);
+}
+
+</script>
+
+</body>
+</html>
+```
